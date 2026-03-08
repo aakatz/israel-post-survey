@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>דואר ישראל – ניתוח תשובות</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --red:#C8102E; --red-dark:#9B0C22; --bg:#F2F4F7;
+      --card:#fff; --text:#1A1A2E; --muted:#6B7280;
+      --border:#E5E7EB; --green:#15803D;
+      --blue:#1E40AF; --blue-light:#EFF6FF;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);direction:rtl}
+    /* HEADER */
+    .header{background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;padding:18px 36px;
+      display:flex;align-items:center;justify-content:space-between;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+    .header-brand{display:flex;align-items:center;gap:14px}
+    .logo-box{background:#fff;border-radius:9px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:24px}
+    .h-title{font-size:19px;font-weight:700} .h-sub{font-size:12px;opacity:.85;margin-top:2px}
+    .header-actions{display:flex;gap:10px}
+    /* LAYOUT */
+    .container{max-width:1100px;margin:0 auto;padding:28px 20px}
+    /* CARDS */
+    .card{background:var(--card);border-radius:14px;padding:24px;margin-bottom:22px;
+      box-shadow:0 1px 6px rgba(0,0,0,.07);border:1px solid var(--border)}
+    .card-hdr{font-size:17px;font-weight:700;color:var(--red);margin-bottom:18px;
+      padding-bottom:12px;border-bottom:2px solid var(--red);display:flex;align-items:center;gap:8px}
+    /* STATS ROW */
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+    .stat-card{background:var(--card);border-radius:12px;padding:20px;text-align:center;
+      border:1px solid var(--border);box-shadow:0 1px 5px rgba(0,0,0,.06)}
+    .stat-num{font-size:36px;font-weight:800;color:var(--red)}
+    .stat-lbl{font-size:13px;color:var(--muted);margin-top:4px}
+    /* CHARTS GRID */
+    .charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:22px}
+    .chart-card{background:var(--card);border-radius:14px;padding:22px;border:1px solid var(--border);box-shadow:0 1px 5px rgba(0,0,0,.06)}
+    .chart-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:16px}
+    /* FILTERS */
+    .filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
+    .filters select{padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;
+      font-size:13px;font-family:inherit;direction:rtl;outline:none;cursor:pointer;background:#fff}
+    .filters select:focus{border-color:var(--red)}
+    /* TABLE */
+    .resp-table{width:100%;border-collapse:collapse;font-size:13px}
+    .resp-table th{background:#F9FAFB;padding:10px 12px;text-align:right;font-weight:700;
+      border-bottom:2px solid var(--border);color:var(--muted);font-size:12px;white-space:nowrap}
+    .resp-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
+    .resp-table tr:hover td{background:#FEF2F2}
+    .resp-table .ans-cell{max-width:220px;color:#374151}
+    .resp-table .ans-cell.empty{color:#D1D5DB;font-style:italic}
+    /* BADGE */
+    .badge{font-size:11px;padding:2px 9px;border-radius:20px;font-weight:600}
+    .b-high{background:#FEE2E2;color:#991B1B}
+    .b-med{background:#FEF3C7;color:#92400E}
+    .b-low{background:#D1FAE5;color:#065F46}
+    /* BUTTONS */
+    .btn{padding:9px 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;
+      border:none;font-family:inherit;display:inline-flex;align-items:center;gap:6px;transition:all .2s}
+    .btn-primary{background:var(--red);color:#fff}
+    .btn-primary:hover{background:var(--red-dark);transform:translateY(-1px)}
+    .btn-ghost{background:transparent;color:var(--red);border:2px solid var(--red)}
+    .btn-ghost:hover{background:#FEF2F2}
+    .btn-green{background:var(--green);color:#fff}
+    .btn-green:hover{background:#166534}
+    /* LOADING */
+    .loader{text-align:center;padding:60px 20px;color:var(--muted)}
+    .spin{display:inline-block;width:32px;height:32px;border:3px solid var(--border);
+      border-top-color:var(--red);border-radius:50%;animation:spin .7s linear infinite;margin-bottom:12px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    /* EMPTY */
+    .empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+    .empty-icon{font-size:52px;margin-bottom:12px}
+    /* WORD CLOUD PLACEHOLDER */
+    .word-list{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}
+    .word-chip{background:var(--blue-light);color:var(--blue);padding:4px 12px;
+      border-radius:20px;font-size:13px;font-weight:600}
+    /* HEATMAP */
+    .heat-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:10px}
+    .heat-cell{padding:8px 4px;border-radius:6px;font-size:10px;text-align:center;font-weight:700;cursor:default}
+    /* ANSWER DETAIL */
+    .detail-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center}
+    .detail-modal.show{display:flex}
+    .detail-box{background:#fff;border-radius:16px;padding:28px;max-width:700px;width:92%;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+    .detail-q{font-size:16px;font-weight:700;margin-bottom:16px;color:var(--text);line-height:1.5}
+    .detail-row{margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:14px}
+    .detail-person{font-size:12px;color:var(--muted);margin-bottom:8px}
+    .detail-answer{font-size:14px;color:#374151;line-height:1.6;background:#F9FAFB;border-radius:8px;padding:10px 14px}
+    .detail-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--muted)}
+    .detail-close:hover{color:var(--text)}
+    /* TABS */
+    .tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:20px}
+    .tab{padding:10px 20px;font-size:14px;font-weight:600;cursor:pointer;color:var(--muted);
+      border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s}
+    .tab.active{color:var(--red);border-bottom-color:var(--red)}
+    .tab:hover:not(.active){color:var(--text)}
+    .tab-content{display:none}.tab-content.active{display:block}
+    /* RESPONSIVE */
+    @media(max-width:700px){
+      .stats-row{grid-template-columns:1fr 1fr}
+      .charts-grid{grid-template-columns:1fr}
+      .filters{flex-direction:column;align-items:stretch}
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-brand">
+    <div class="logo-box">✉️</div>
+    <div>
+      <div class="h-title">📊 ניתוח תשובות – שאלון בעלי עניין</div>
+      <div class="h-sub">דואר ישראל | ייבוא בינלאומי | מרץ 2026</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-green" onclick="exportExcel()">⬇️ ייצוא Excel</button>
+    <a href="index.html" class="btn btn-ghost" style="text-decoration:none">✏️ לשאלון</a>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Loading state -->
+  <div id="loadingDiv" class="loader">
+    <div class="spin"></div>
+    <div>טוען נתונים...</div>
+  </div>
+
+  <!-- Content (hidden until loaded) -->
+  <div id="mainContent" style="display:none">
+
+    <!-- KPI Row -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" id="statResponses">0</div>
+        <div class="stat-lbl">תגובות סה"כ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statAnswered">0</div>
+        <div class="stat-lbl">שאלות עם תשובה</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statDepts">0</div>
+        <div class="stat-lbl">מחלקות שהשתתפו</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statAvgCompletion">0%</div>
+        <div class="stat-lbl">שיעור מילוי ממוצע</div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+      <span style="font-weight:700;font-size:14px;white-space:nowrap">סינון:</span>
+      <select id="filterDept" onchange="applyFilters()">
+        <option value="">כל המחלקות</option>
+      </select>
+      <select id="filterCat" onchange="applyFilters()">
+        <option value="">כל הקטגוריות</option>
+        <option value="wismo">📦 WISMO ומעקב</option>
+        <option value="customs">🛃 מכס ושקיפות מסים</option>
+        <option value="api">🔌 API ואינטגרציות</option>
+        <option value="selfservice">💻 Self-Service דיגיטלי</option>
+        <option value="lastmile">🚚 Last-Mile ו-PUDO</option>
+        <option value="sla">🤝 SLA ו-B2B</option>
+        <option value="exceptions">⚠️ ניהול חריגות</option>
+        <option value="partnerships">🌐 שותפויות ואקוסיסטם</option>
+        <option value="data">📊 דאטה ומדידה</option>
+        <option value="strategy">🎯 אסטרטגיה</option>
+      </select>
+      <select id="filterField" onchange="applyFilters()">
+        <option value="both">שני השדות</option>
+        <option value="w">מה עובד היום</option>
+        <option value="i">מה דורש שיפור</option>
+      </select>
+      <button class="btn btn-ghost" onclick="clearFilters()" style="padding:7px 14px;font-size:13px">✕ נקה</button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('overview',this)">🏠 סקירה כללית</div>
+      <div class="tab" onclick="switchTab('questions',this)">📋 לפי שאלה</div>
+      <div class="tab" onclick="switchTab('respondents',this)">👥 לפי נשאל</div>
+      <div class="tab" onclick="switchTab('priority',this)">🎯 מפת עדיפויות</div>
+    </div>
+
+    <!-- TAB: OVERVIEW -->
+    <div class="tab-content active" id="tab-overview">
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">תגובות לפי קטגוריה</div>
+          <canvas id="chartCat" height="220"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">תגובות לפי מחלקה</div>
+          <canvas id="chartDept" height="220"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">שיעור מילוי לפי קטגוריה</div>
+          <canvas id="chartCompletion" height="220"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">התפלגות דחיפות שאלות שנענו</div>
+          <canvas id="chartUrgency" height="220"></canvas>
+        </div>
+      </div>
+      <!-- Top words -->
+      <div class="card">
+        <div class="card-hdr">🔤 מילות מפתח נפוצות – "מה דורש שיפור"</div>
+        <div class="word-list" id="wordList"><em style="color:var(--muted)">טוען...</em></div>
+      </div>
+    </div>
+
+    <!-- TAB: QUESTIONS -->
+    <div class="tab-content" id="tab-questions">
+      <div id="questionList"></div>
+    </div>
+
+    <!-- TAB: RESPONDENTS -->
+    <div class="tab-content" id="tab-respondents">
+      <div class="card">
+        <div class="card-hdr">👥 כל הנשאלים</div>
+        <div style="overflow-x:auto">
+          <table class="resp-table" id="respondentsTable">
+            <thead>
+              <tr>
+                <th>שם</th><th>מחלקה</th><th>תפקיד</th>
+                <th>קטגוריות</th><th>שאלות שנענו</th><th>תאריך</th>
+              </tr>
+            </thead>
+            <tbody id="respondentsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: PRIORITY MAP -->
+    <div class="tab-content" id="tab-priority">
+      <div class="card">
+        <div class="card-hdr">🎯 מפת עדיפויות – דחיפות × מאמץ × כיסוי תשובות</div>
+        <canvas id="chartPriority" height="320"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-hdr">📊 ניקוד שאלות לפי כיסוי תשובות</div>
+        <div style="overflow-x:auto">
+          <table class="resp-table" id="priorityTable">
+            <thead>
+              <tr>
+                <th>#</th><th>שאלה</th><th>קטגוריה</th>
+                <th>דחיפות</th><th>מאמץ</th><th>תגובות</th><th>% מילוי</th>
+              </tr>
+            </thead>
+            <tbody id="priorityTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /mainContent -->
+
+  <!-- Empty state (if no data yet) -->
+  <div id="emptyState" style="display:none" class="card">
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <div style="font-size:18px;font-weight:700;margin-bottom:8px">אין תשובות עדיין</div>
+      <div style="color:var(--muted);margin-bottom:24px">לאחר שישלחו שאלונים, הנתונים יופיעו כאן.</div>
+      <a href="index.html" class="btn btn-primary" style="text-decoration:none">✏️ מעבר לשאלון</a>
+    </div>
+  </div>
+
+  <!-- Demo banner -->
+  <div id="demoBanner" class="card" style="background:#FFF7ED;border-color:#FED7AA;display:none">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span style="font-size:24px">⚙️</span>
+      <div>
+        <div style="font-weight:700;color:#92400E">מצב הדגמה – נתוני דמו</div>
+        <div style="font-size:13px;color:#B45309">לאחר חיבור Google Sheets, ייטענו כאן תשובות אמיתיות. ראה הוראות ב-README.md</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- Detail Modal -->
+<div class="detail-modal" id="detailModal">
+  <div class="detail-box">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+      <div class="detail-q" id="detailQuestion" style="flex:1"></div>
+      <button class="detail-close" onclick="closeDetail()">✕</button>
+    </div>
+    <div id="detailBody"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  CONFIG
+// ══════════════════════════════════════════
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwRu91-nrljiiWP2t5pPwrpDujlXhZrFzsiYToGjUhAHB1_mZXsNfYZ9Xak5WiKe8BW/exec';
+
+// Question + category metadata (mirrors index.html)
+const QUESTIONS = [
+  {id:'q1',cat:'wismo',text:'כמה פניות WISMO ביום?',urgency:'גבוהה',effort:'בינוני'},
+  {id:'q2',cat:'wismo',text:'אילו "נקודות עיוורות" קיימות במסע השילוח?',urgency:'גבוהה',effort:'גבוה'},
+  {id:'q3',cat:'wismo',text:'כיצד נשלחות עדכוני סטטוס כיום?',urgency:'גבוהה',effort:'גבוה'},
+  {id:'q4',cat:'customs',text:'מהו זמן שחרור המכס הממוצע?',urgency:'גבוהה',effort:'גבוה'},
+  {id:'q5',cat:'customs',text:'כיצד מיודעים לקוחות על עלויות מכס/מע"מ?',urgency:'גבוהה',effort:'בינוני'},
+  {id:'q6',cat:'customs',text:'כמה חריגות מכס עקב מסמכים חסרים?',urgency:'גבוהה',effort:'בינוני'},
+  {id:'q7',cat:'customs',text:'האם קיים Pre-Clearance דיגיטלי?',urgency:'גבוהה',effort:'גבוה'},
+  {id:'q8',cat:'api',text:'אילו API-ים קיימים כיום?',urgency:'גבוהה',effort:'גבוה'},
+  {id:'q9',cat:'api',text:'האם קיים Sandbox לבדיקות?',urgency:'בינונית',effort:'בינוני'},
+  {id:'q10',cat:'api',text:'כיצד מנוהלים Webhooks בזמן-אמת?',urgency:'גבוהה',effort:'גבוה'},
+  {id:'q11',cat:'selfservice',text:'אילו פעולות זמינות בשירות עצמי כיום?',urgency:'גבוהה',effort:'בינוני'},
+  {id:'q12',cat:'selfservice',text:'כמה לקוחות נוטשים תשלום מס?',urgency:'גבוהה',effort:'בינוני'},
+  {id:'q13',cat:'selfservice',text:'האם קיים מחשבון Total Landed Cost?',urgency:'גבוהה',effort:'בינוני'},
+  {id:'q14',cat:'lastmile',text:'מהו שיעור המשלוח בניסיון ראשון?',urgency:'גבוהה',effort:'בינוני'},
+  {id:'q15',cat:'lastmile',text:'כמה נקודות PUDO/לוקר קיימות?',urgency:'בינונית',effort:'גבוה'},
+  {id:'q16',cat:'lastmile',text:'האם ניתן לשנות יעד משלוח בזמן אמת?',urgency:'בינונית',effort:'בינוני'},
+  {id:'q17',cat:'sla',text:'האם SLA-ים מוגדרים לשותפים עסקיים?',urgency:'גבוהה',effort:'בינוני'},
+  {id:'q18',cat:'sla',text:'מהם קריטריוני הצלחת Onboarding ל-B2B?',urgency:'גבוהה',effort:'בינוני'},
+  {id:'q19',cat:'sla',text:'כיצד מנוהלות Escalations של B2B?',urgency:'גבוהה',effort:'נמוך'},
+  {id:'q20',cat:'exceptions',text:'מהן 3 החריגות הנפוצות ביותר?',urgency:'גבוהה',effort:'גבוה'},
+  {id:'q21',cat:'exceptions',text:'כיצד מיודעים לקוחות על חריגות?',urgency:'גבוהה',effort:'בינוני'},
+  {id:'q22',cat:'partnerships',text:'מצב הסכמים עם Temu/Amazon/AliExpress?',urgency:'גבוהה',effort:'גבוה'},
+  {id:'q23',cat:'partnerships',text:'שיתוף פעולה עם שותפי השחרור?',urgency:'גבוהה',effort:'גבוה'},
+  {id:'q24',cat:'partnerships',text:'האם קיימת אסטרטגיית Cross-Border Returns?',urgency:'בינונית',effort:'גבוה'},
+  {id:'q25',cat:'data',text:'האם קיים DWH מאוחד?',urgency:'גבוהה',effort:'גבוה'},
+  {id:'q26',cat:'data',text:'מהו NPS/CSAT הנוכחי לייבוא בינלאומי?',urgency:'גבוהה',effort:'נמוך'},
+  {id:'q27',cat:'strategy',text:'מהו החזון ל-3 שנים? Build/Buy/Partner?',urgency:'גבוהה',effort:'נמוך'},
+  {id:'q28',cat:'strategy',text:'מהו מיצוב המחיר הרצוי?',urgency:'בינונית',effort:'בינוני'},
+];
+
+const CAT_NAMES = {
+  wismo:'📦 WISMO ומעקב',customs:'🛃 מכס',api:'🔌 API',
+  selfservice:'💻 Self-Service',lastmile:'🚚 Last-Mile',sla:'🤝 SLA',
+  exceptions:'⚠️ חריגות',partnerships:'🌐 שותפויות',data:'📊 דאטה',strategy:'🎯 אסטרטגיה'
+};
+const DEPT_NAMES = {
+  operations:'תפעול',tech:'טכנולוגיה',commercial:'מסחרי',strategy:'אסטרטגיה',
+  cx:'CX / שירות',customs:'מכס',management:'הנהלה',other:'אחר'
+};
+
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let allRows = []; // raw rows from Sheets
+let filtered = [];
+let charts = {};
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+window.onload = async function () {
+  await loadData();
+};
+
+async function loadData() {
+  document.getElementById('loadingDiv').style.display = 'block';
+
+  if (APPS_SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
+    // Demo mode — generate fake data
+    allRows = generateDemoData();
+    document.getElementById('demoBanner').style.display = 'block';
+    renderAll();
+    return;
+  }
+
+  try {
+    const res = await fetch(APPS_SCRIPT_URL + '?action=get');
+    const json = await res.json();
+    // Expected: { rows: [{timestamp, name, dept, role, email, cat, id, question, worksToday, needsImprovement}] }
+    allRows = json.rows || [];
+    if (allRows.length === 0) {
+      document.getElementById('loadingDiv').style.display = 'none';
+      document.getElementById('emptyState').style.display = 'block';
+      return;
+    }
+    renderAll();
+  } catch (e) {
+    document.getElementById('loadingDiv').innerHTML = `<div style="color:#C8102E">שגיאה בטעינת נתונים: ${e.message}</div>`;
+  }
+}
+
+// ══════════════════════════════════════════
+//  DEMO DATA GENERATOR
+// ══════════════════════════════════════════
+function generateDemoData() {
+  const depts = ['operations','tech','commercial','cx','customs','strategy','management'];
+  const names = ['יוסי כהן','מיכל לוי','רוני אברהם','שירה גולן','דן ברק','נועה שפירא','אלי גרוס','תמר זיו'];
+  const rows = [];
+  const now = new Date();
+  depts.forEach((dept, di) => {
+    const n = Math.floor(Math.random()*2)+1;
+    for (let r=0; r<n; r++) {
+      const date = new Date(now - (di*3+r)*86400000*1.5);
+      QUESTIONS.forEach(q => {
+        const hasW = Math.random() > 0.3;
+        const hasI = Math.random() > 0.25;
+        rows.push({
+          timestamp: date.toISOString(),
+          name: names[(di*2+r)%names.length],
+          dept, role: 'מנהל תחום',
+          email: '',
+          cat: q.cat,
+          id: q.id,
+          question: q.text,
+          urgency: q.urgency,
+          effort: q.effort,
+          worksToday: hasW ? demoAnswer(q.id,'w') : '',
+          needsImprovement: hasI ? demoAnswer(q.id,'i') : '',
+        });
+      });
+    }
+  });
+  return rows;
+}
+
+function demoAnswer(id, t) {
+  const works = ['המערכת הנוכחית מספקת מידע בסיסי','יש ממשק פנימי עובד','קיים תהליך ידני יעיל','ישנו שיתוף פעולה טוב בין הצוותים','יש בסיס נתונים מרכזי'];
+  const improve = ['נדרש מעבר לזמן-אמת','חסר תיעוד מסודר','תהליך לא אוטומטי כלל','נדרשת אינטגרציה עם מערכות חיצוניות','יש פערי כיסוי גאוגרפי'];
+  const arr = t==='w' ? works : improve;
+  return arr[parseInt(id.replace('q',''),10)%arr.length] + '. ' + (t==='i' ? 'נדרש שיפור מהותי בתחום זה.' : 'זהו אחד מהבסיסים החזקים שלנו.');
+}
+
+// ══════════════════════════════════════════
+//  RENDER ALL
+// ══════════════════════════════════════════
+function renderAll() {
+  document.getElementById('loadingDiv').style.display = 'none';
+  document.getElementById('mainContent').style.display = 'block';
+  filtered = [...allRows];
+  populateFilters();
+  renderKPIs();
+  renderCharts();
+  renderWordCloud();
+  renderQuestionsTab();
+  renderRespondentsTab();
+  renderPriorityTab();
+}
+
+// ══════════════════════════════════════════
+//  FILTERS
+// ══════════════════════════════════════════
+function populateFilters() {
+  const depts = [...new Set(allRows.map(r=>r.dept))].filter(Boolean);
+  const sel = document.getElementById('filterDept');
+  depts.forEach(d => {
+    const o = document.createElement('option');
+    o.value = d; o.textContent = DEPT_NAMES[d]||d;
+    sel.appendChild(o);
+  });
+}
+
+function applyFilters() {
+  const dept = document.getElementById('filterDept').value;
+  const cat  = document.getElementById('filterCat').value;
+  const field = document.getElementById('filterField').value;
+  filtered = allRows.filter(r => {
+    if (dept && r.dept !== dept) return false;
+    if (cat && r.cat !== cat) return false;
+    if (field==='w' && !r.worksToday) return false;
+    if (field==='i' && !r.needsImprovement) return false;
+    return true;
+  });
+  renderKPIs();
+  renderCharts();
+  renderQuestionsTab();
+  renderRespondentsTab();
+  renderPriorityTab();
+}
+
+function clearFilters() {
+  document.getElementById('filterDept').value = '';
+  document.getElementById('filterCat').value = '';
+  document.getElementById('filterField').value = 'both';
+  applyFilters();
+}
+
+// ══════════════════════════════════════════
+//  KPIs
+// ══════════════════════════════════════════
+function renderKPIs() {
+  const submissions = new Set(filtered.map(r=>r.name+'|'+r.timestamp.substring(0,10)));
+  const answered = filtered.filter(r=>r.worksToday||r.needsImprovement).length;
+  const depts = new Set(filtered.map(r=>r.dept).filter(Boolean));
+  const pct = filtered.length ? Math.round((answered/filtered.length)*100) : 0;
+  document.getElementById('statResponses').textContent = submissions.size;
+  document.getElementById('statAnswered').textContent = answered;
+  document.getElementById('statDepts').textContent = depts.size;
+  document.getElementById('statAvgCompletion').textContent = pct + '%';
+}
+
+// ══════════════════════════════════════════
+//  CHARTS
+// ══════════════════════════════════════════
+function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+function renderCharts() {
+  // 1. Responses by category
+  destroyChart('cat');
+  const catCounts = {};
+  Object.keys(CAT_NAMES).forEach(k => catCounts[k] = 0);
+  filtered.filter(r=>r.worksToday||r.needsImprovement).forEach(r => { if(catCounts[r.cat]!==undefined) catCounts[r.cat]++; });
+  const catLabels = Object.keys(catCounts).map(k=>CAT_NAMES[k]);
+  const catData = Object.values(catCounts);
+  charts.cat = new Chart(document.getElementById('chartCat'), {
+    type:'bar',
+    data:{labels:catLabels, datasets:[{label:'תגובות',data:catData,backgroundColor:'#C8102E99',borderColor:'#C8102E',borderWidth:2,borderRadius:6}]},
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}
+  });
+
+  // 2. Responses by dept
+  destroyChart('dept');
+  const deptCounts = {};
+  filtered.forEach(r=>{ if(r.dept){ deptCounts[r.dept]=(deptCounts[r.dept]||0)+(r.worksToday||r.needsImprovement?1:0); } });
+  const dColors = ['#C8102E','#FF6B00','#1E40AF','#15803D','#7E22CE','#0E7490','#92400E','#374151'];
+  charts.dept = new Chart(document.getElementById('chartDept'), {
+    type:'doughnut',
+    data:{labels:Object.keys(deptCounts).map(d=>DEPT_NAMES[d]||d),
+      datasets:[{data:Object.values(deptCounts),backgroundColor:dColors,borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}}
+  });
+
+  // 3. Completion by category
+  destroyChart('completion');
+  const catTotal={}, catDone={};
+  Object.keys(CAT_NAMES).forEach(k=>{catTotal[k]=0;catDone[k]=0;});
+  filtered.forEach(r=>{if(catTotal[r.cat]!==undefined){catTotal[r.cat]++;if(r.worksToday||r.needsImprovement)catDone[r.cat]++;}});
+  const compData = Object.keys(CAT_NAMES).map(k=>catTotal[k]?Math.round(catDone[k]/catTotal[k]*100):0);
+  charts.completion = new Chart(document.getElementById('chartCompletion'), {
+    type:'bar',
+    data:{labels:Object.keys(CAT_NAMES).map(k=>CAT_NAMES[k]),
+      datasets:[{label:'% מילוי',data:compData,backgroundColor:'#15803D99',borderColor:'#15803D',borderWidth:2,borderRadius:6}]},
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}}}}
+  });
+
+  // 4. Urgency distribution
+  destroyChart('urgency');
+  const urgCounts = {גבוהה:0,בינונית:0,נמוך:0};
+  filtered.filter(r=>r.worksToday||r.needsImprovement).forEach(r=>{
+    const u = r.urgency||'בינונית'; if(urgCounts[u]!==undefined) urgCounts[u]++;
+  });
+  charts.urgency = new Chart(document.getElementById('chartUrgency'), {
+    type:'pie',
+    data:{labels:['גבוהה','בינונית','נמוך'],
+      datasets:[{data:[urgCounts['גבוהה'],urgCounts['בינונית'],urgCounts['נמוך']],
+        backgroundColor:['#EF4444','#F59E0B','#22C55E'],borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:12}}}}}
+  });
+}
+
+// ══════════════════════════════════════════
+//  WORD CLOUD
+// ══════════════════════════════════════════
+function renderWordCloud() {
+  const stopWords = new Set(['של','עם','את','על','אל','כי','אם','לא','הם','הן','יש','אין','גם','כן','הוא','היא','כל','מה','זה','זו','אנחנו','אני']);
+  const freq = {};
+  filtered.forEach(r => {
+    const txt = (r.needsImprovement||'');
+    txt.split(/[\s,\.!\?;:\-\/\\]+/).forEach(w => {
+      w = w.replace(/[״"'()[\]{}]/g,'').trim();
+      if (w.length > 2 && !stopWords.has(w)) freq[w] = (freq[w]||0)+1;
+    });
+  });
+  const sorted = Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,25);
+  if (!sorted.length) { document.getElementById('wordList').innerHTML='<em style="color:var(--muted)">אין נתונים</em>'; return; }
+  const maxF = sorted[0][1] || 1;
+  document.getElementById('wordList').innerHTML = sorted.map(([w,f]) => {
+    const size = 11 + Math.round((f/maxF)*10);
+    return `<span class="word-chip" style="font-size:${size}px">${w} (${f})</span>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+//  QUESTIONS TAB
+// ══════════════════════════════════════════
+function renderQuestionsTab() {
+  const cats = [...new Set(QUESTIONS.map(q=>q.cat))];
+  let html = '';
+  cats.forEach(cat => {
+    const qs = QUESTIONS.filter(q=>q.cat===cat);
+    const catRows = filtered.filter(r=>r.cat===cat);
+    if (!catRows.length) return;
+    html += `<div class="card"><div class="card-hdr">${CAT_NAMES[cat]}</div>`;
+    qs.forEach((q,qi) => {
+      const qRows = catRows.filter(r=>r.id===q.id && (r.worksToday||r.needsImprovement));
+      const ub = q.urgency==='גבוהה'?'b-high':q.urgency==='בינונית'?'b-med':'b-low';
+      html += `
+        <div style="margin-bottom:18px;border:1px solid var(--border);border-radius:10px;overflow:hidden">
+          <div style="background:#F9FAFB;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span style="font-size:12px;color:var(--muted);min-width:55px">שאלה ${qi+1}</span>
+            <span style="font-weight:700;flex:1;font-size:14px">${q.text}</span>
+            <span class="badge ${ub}">${q.urgency}</span>
+            <span style="font-size:12px;color:var(--muted)">${qRows.length} תגובות</span>
+            <button class="btn" style="padding:5px 12px;font-size:12px;background:var(--red);color:#fff"
+              onclick="showDetail('${q.id}')">פרוט →</button>
+          </div>
+          ${qRows.length===0 ? '<div style="padding:12px 16px;color:var(--muted);font-size:13px">אין תגובות לשאלה זו</div>' : `
+          <div style="padding:12px 16px;font-size:13px">
+            <strong style="color:var(--green)">✅ מה עובד:</strong>
+            ${qRows.filter(r=>r.worksToday).slice(0,2).map(r=>`<div style="margin:4px 0 2px;padding:6px 10px;background:#F0FDF4;border-radius:6px">${r.worksToday.substring(0,120)}${r.worksToday.length>120?'…':''}</div>`).join('')}
+            <strong style="color:#C8102E;margin-top:8px;display:block">⚡ מה דורש שיפור:</strong>
+            ${qRows.filter(r=>r.needsImprovement).slice(0,2).map(r=>`<div style="margin:4px 0 2px;padding:6px 10px;background:#FEF2F2;border-radius:6px">${r.needsImprovement.substring(0,120)}${r.needsImprovement.length>120?'…':''}</div>`).join('')}
+          </div>`}
+        </div>
+      `;
+    });
+    html += '</div>';
+  });
+  document.getElementById('questionList').innerHTML = html || '<div class="card"><em>אין נתונים</em></div>';
+}
+
+// ══════════════════════════════════════════
+//  RESPONDENTS TAB
+// ══════════════════════════════════════════
+function renderRespondentsTab() {
+  // Group by submission (name + date)
+  const subs = {};
+  filtered.forEach(r => {
+    const key = r.name + '|' + r.timestamp.substring(0,10);
+    if (!subs[key]) subs[key] = {name:r.name,dept:r.dept,role:r.role,timestamp:r.timestamp,cats:new Set(),total:0,answered:0};
+    subs[key].cats.add(r.cat);
+    subs[key].total++;
+    if (r.worksToday||r.needsImprovement) subs[key].answered++;
+  });
+  const rows = Object.values(subs).sort((a,b)=>new Date(b.timestamp)-new Date(a.timestamp));
+  const tbody = document.getElementById('respondentsTbody');
+  tbody.innerHTML = rows.map(s => `
+    <tr>
+      <td style="font-weight:600">${s.name}</td>
+      <td>${DEPT_NAMES[s.dept]||s.dept||'—'}</td>
+      <td>${s.role||'—'}</td>
+      <td>${[...s.cats].map(c=>CAT_NAMES[c]).join(', ')}</td>
+      <td>${s.answered} / ${s.total}</td>
+      <td style="direction:ltr">${new Date(s.timestamp).toLocaleDateString('he-IL')}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">אין נתונים</td></tr>';
+}
+
+// ══════════════════════════════════════════
+//  PRIORITY TAB
+// ══════════════════════════════════════════
+function renderPriorityTab() {
+  const urgencyScore = {גבוהה:3,בינונית:2,נמוך:1};
+  const effortScore  = {נמוך:3,בינוני:2,גבוה:1};
+
+  const qStats = QUESTIONS.map(q => {
+    const rows = filtered.filter(r=>r.id===q.id);
+    const answered = rows.filter(r=>r.worksToday||r.needsImprovement).length;
+    const pct = rows.length ? Math.round(answered/rows.length*100) : 0;
+    return {
+      ...q,
+      responses: answered,
+      pct,
+      score: urgencyScore[q.urgency]*effortScore[q.effort]*(1+pct/200)
+    };
+  }).sort((a,b)=>b.score-a.score);
+
+  // Bubble chart
+  destroyChart('priority');
+  charts.priority = new Chart(document.getElementById('chartPriority'), {
+    type:'bubble',
+    data:{datasets:[
+      {
+        label:'גבוהה',
+        data: qStats.filter(q=>q.urgency==='גבוהה').map(q=>({
+          x:{נמוך:1,בינוני:2,גבוה:3}[q.effort],
+          y:{גבוהה:3,בינונית:2,נמוך:1}[q.urgency],
+          r: 6+q.pct/10, _q:q
+        })),
+        backgroundColor:'rgba(200,16,46,0.65)'
+      },
+      {
+        label:'בינונית',
+        data: qStats.filter(q=>q.urgency==='בינונית').map(q=>({
+          x:{נמוך:1,בינוני:2,גבוה:3}[q.effort],
+          y:{גבוהה:3,בינונית:2,נמוך:1}[q.urgency],
+          r: 6+q.pct/10, _q:q
+        })),
+        backgroundColor:'rgba(245,158,11,0.65)'
+      },
+      {
+        label:'נמוך',
+        data: qStats.filter(q=>q.urgency==='נמוך').map(q=>({
+          x:{נמוך:1,בינוני:2,גבוה:3}[q.effort],
+          y:{גבוהה:3,בינונית:2,נמוך:1}[q.urgency],
+          r: 6+q.pct/10, _q:q
+        })),
+        backgroundColor:'rgba(34,197,94,0.65)'
+      }
+    ]},
+    options:{responsive:true,scales:{
+      x:{min:0,max:4,ticks:{callback:v=>['','נמוך','בינוני','גבוה',''][v]},title:{display:true,text:'מאמץ יישום'}},
+      y:{min:0,max:4,ticks:{callback:v=>['','נמוך','בינונית','גבוהה',''][v]},title:{display:true,text:'דחיפות'}}
+    },plugins:{tooltip:{callbacks:{label:ctx=>ctx.raw._q?.text.substring(0,40)+'…'}}}}
+  });
+
+  // Table
+  const tbody = document.getElementById('priorityTbody');
+  const ub = u=>u==='גבוהה'?'b-high':u==='בינונית'?'b-med':'b-low';
+  tbody.innerHTML = qStats.map((q,i) => `
+    <tr>
+      <td style="font-weight:700;color:var(--red)">${i+1}</td>
+      <td>${q.text.substring(0,60)}${q.text.length>60?'…':''}</td>
+      <td style="font-size:12px">${CAT_NAMES[q.cat]}</td>
+      <td><span class="badge ${ub(q.urgency)}">${q.urgency}</span></td>
+      <td>${q.effort}</td>
+      <td>${q.responses}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div style="background:#E5E7EB;border-radius:99px;height:6px;flex:1;min-width:40px">
+            <div style="background:var(--red);height:100%;border-radius:99px;width:${q.pct}%"></div>
+          </div>
+          <span style="font-size:12px;min-width:30px">${q.pct}%</span>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ══════════════════════════════════════════
+//  DETAIL MODAL
+// ══════════════════════════════════════════
+function showDetail(qId) {
+  const q = QUESTIONS.find(x=>x.id===qId);
+  if (!q) return;
+  const rows = filtered.filter(r=>r.id===qId && (r.worksToday||r.needsImprovement));
+  document.getElementById('detailQuestion').textContent = q.text;
+  document.getElementById('detailBody').innerHTML = rows.length === 0
+    ? '<em style="color:var(--muted)">אין תגובות לשאלה זו</em>'
+    : rows.map((r,i) => `
+        <div class="detail-row">
+          <div class="detail-person">👤 ${r.name||'—'} | ${DEPT_NAMES[r.dept]||r.dept||'—'} | ${r.role||'—'}</div>
+          ${r.worksToday ? `<div style="margin-bottom:8px"><strong>✅ מה עובד:</strong><div class="detail-answer">${r.worksToday}</div></div>` : ''}
+          ${r.needsImprovement ? `<div><strong>⚡ מה דורש שיפור:</strong><div class="detail-answer">${r.needsImprovement}</div></div>` : ''}
+        </div>
+      `).join('');
+  document.getElementById('detailModal').classList.add('show');
+}
+
+function closeDetail() { document.getElementById('detailModal').classList.remove('show'); }
+
+// ══════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+// ══════════════════════════════════════════
+//  EXCEL EXPORT
+// ══════════════════════════════════════════
+function exportExcel() {
+  const rows = [
+    ['תאריך','שם','מחלקה','תפקיד','קטגוריה','שאלה','מה עובד היום','מה דורש שיפור','דחיפות','מאמץ'],
+    ...filtered.map(r=>[
+      new Date(r.timestamp).toLocaleDateString('he-IL'),
+      r.name,DEPT_NAMES[r.dept]||r.dept,r.role,
+      CAT_NAMES[r.cat]||r.cat,r.question,
+      r.worksToday||'',r.needsImprovement||'',
+      r.urgency||'',r.effort||''
+    ])
+  ];
+  const csv = '\uFEFF' + rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `israel_post_stakeholder_responses_${new Date().toISOString().substring(0,10)}.csv`;
+  a.click();
+}
+</script>
+</body>
+</html>

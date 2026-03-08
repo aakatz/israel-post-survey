@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>דואר ישראל – שאלון בעלי עניין</title>
+  <style>
+    :root {
+      --red: #C8102E;
+      --red-dark: #9B0C22;
+      --orange: #FF6B00;
+      --bg: #F2F4F7;
+      --card: #FFFFFF;
+      --text: #1A1A2E;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --blue: #1E40AF;
+      --blue-light: #EFF6FF;
+      --green: #15803D;
+      --green-light: #DCFCE7;
+      --yellow: #B45309;
+      --yellow-light: #FEF3C7;
+      --purple: #7E22CE;
+      --purple-light: #F5F3FF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, 'Helvetica Neue', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      direction: rtl;
+      min-height: 100vh;
+    }
+
+    /* ─── ADMIN BANNER ─── */
+    #adminBanner {
+      display: none;
+      background: #111827;
+      color: #F9FAFB;
+      text-align: center;
+      padding: 8px 16px;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+
+    /* ─── HEADER ─── */
+    .header {
+      background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
+      color: white;
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    }
+    .header-brand { display: flex; align-items: center; gap: 14px; }
+    .header-logo-box {
+      background: white;
+      border-radius: 10px;
+      width: 48px; height: 48px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+    }
+    .header-title { font-size: 20px; font-weight: 700; }
+    .header-sub { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+    .header-badge {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 12px;
+    }
+
+    /* ─── LAYOUT ─── */
+    .container { max-width: 920px; margin: 0 auto; padding: 32px 20px; }
+
+    /* ─── STEP INDICATOR ─── */
+    .steps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 32px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .step { display: flex; align-items: center; }
+    .step-inner { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .step-circle {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: var(--border);
+      color: var(--muted);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700;
+      transition: all 0.3s;
+      border: 2px solid var(--border);
+    }
+    .step-label { font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .step.active .step-circle { background: var(--red); color: white; border-color: var(--red); }
+    .step.active .step-label { color: var(--red); font-weight: 600; }
+    .step.done .step-circle { background: var(--green); color: white; border-color: var(--green); }
+    .step.done .step-label { color: var(--green); }
+    .step-line { width: 50px; height: 2px; background: var(--border); flex-shrink: 0; }
+    .step.done ~ .step .step-line,
+    .step.done + .step-line { background: var(--green); }
+
+    /* ─── CARDS ─── */
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+      border: 1px solid var(--border);
+    }
+    .card-header {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--red);
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--red);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* ─── FORM ELEMENTS ─── */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .req { color: var(--red); margin-right: 2px; }
+    input[type="text"], input[type="email"], select, textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 14px;
+      font-family: inherit;
+      direction: rtl;
+      color: var(--text);
+      background: #FAFAFA;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="email"]:focus, select:focus, textarea:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(200,16,46,0.1);
+      background: white;
+    }
+    textarea { min-height: 88px; resize: vertical; line-height: 1.6; }
+    select { cursor: pointer; }
+
+    /* ─── BUTTONS ─── */
+    .btn {
+      padding: 11px 26px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      font-family: inherit;
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    .btn-primary { background: var(--red); color: white; }
+    .btn-primary:hover:not(:disabled) { background: var(--red-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(200,16,46,0.3); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-ghost { background: transparent; color: var(--red); border: 2px solid var(--red); }
+    .btn-ghost:hover { background: #FEF2F2; }
+    .btn-green { background: var(--green); color: white; }
+    .btn-green:hover { background: #166534; }
+    .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; }
+
+    /* ─── CATEGORY GRID ─── */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .cat-tile {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      background: #FAFAFA;
+      user-select: none;
+    }
+    .cat-tile:hover { border-color: var(--red); background: #FEF2F2; transform: translateY(-2px); }
+    .cat-tile.selected { border-color: var(--red); background: var(--red); color: white; }
+    .cat-tile .icon { font-size: 26px; margin-bottom: 6px; }
+    .cat-tile .name { font-size: 13px; font-weight: 700; }
+    .cat-tile .qcount { font-size: 11px; opacity: 0.7; margin-top: 3px; }
+
+    /* ─── QUESTION SECTION ─── */
+    .q-section-header {
+      background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
+      color: white;
+      padding: 16px 22px;
+      border-radius: 12px 12px 0 0;
+      margin-top: 24px;
+    }
+    .q-section-header h3 { font-size: 17px; }
+    .q-section-header p { font-size: 12px; opacity: 0.85; margin-top: 3px; }
+    .q-section-body {
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      padding: 20px;
+      background: #FAFAFA;
+    }
+
+    .q-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 18px;
+      transition: box-shadow 0.2s;
+    }
+    .q-card:hover { box-shadow: 0 3px 14px rgba(0,0,0,0.09); }
+    .q-num { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .q-text { font-size: 15px; font-weight: 700; margin-bottom: 12px; line-height: 1.5; }
+
+    .q-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .badge {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .badge-high   { background: #FEE2E2; color: #991B1B; }
+    .badge-medium { background: #FEF3C7; color: #92400E; }
+    .badge-low    { background: #D1FAE5; color: #065F46; }
+    .badge-cat    { background: #EFF6FF; color: #1D4ED8; }
+    .badge-effort { background: #F5F3FF; color: #6D28D9; }
+
+    .target-box {
+      background: #EFF6FF;
+      border-right: 3px solid #3B82F6;
+      padding: 10px 14px;
+      border-radius: 0 9px 9px 0;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #1E40AF;
+      line-height: 1.5;
+    }
+    .target-label { font-weight: 700; margin-bottom: 3px; font-size: 12px; }
+
+    /* ─── TEXTAREA + VOICE ─── */
+    .ta-wrap { position: relative; }
+    .ta-wrap textarea { padding-left: 44px; }
+    .mic-btn {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: #F9FAFB;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      width: 30px; height: 30px;
+      cursor: pointer;
+      font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+      color: var(--muted);
+    }
+    .mic-btn:hover { background: #FEF2F2; border-color: var(--red); color: var(--red); }
+    .mic-btn.rec { background: var(--red); border-color: var(--red); color: white; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.6; } }
+
+    /* ─── AUDIO SECTION ─── */
+    .audio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .drop-zone:hover { border-color: var(--red); background: #FEF2F2; }
+    .drop-zone .dz-icon { font-size: 32px; }
+    .drop-zone .dz-title { font-weight: 700; margin-top: 8px; font-size: 14px; }
+    .drop-zone .dz-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* ─── PROGRESS ─── */
+    .prog-bar-wrap { background: #E5E7EB; border-radius: 99px; height: 7px; margin: 10px 0; }
+    .prog-bar { background: var(--red); height: 100%; border-radius: 99px; transition: width 0.4s; }
+
+    /* ─── SUMMARY ─── */
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .summary-item { font-size: 14px; }
+    .summary-item strong { color: var(--red); }
+    .summary-stat {
+      background: var(--blue-light);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+    .stat-num { font-size: 42px; font-weight: 800; color: var(--red); }
+    .stat-label { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+    /* ─── LOADING SPINNER ─── */
+    .spin {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── SUCCESS MODAL ─── */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 1000;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      background: white;
+      border-radius: 18px;
+      padding: 44px 36px;
+      text-align: center;
+      max-width: 420px; width: 90%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+    .modal-icon { font-size: 64px; margin-bottom: 16px; }
+    .modal-title { font-size: 24px; font-weight: 800; color: var(--green); margin-bottom: 8px; }
+    .modal-body { font-size: 15px; color: var(--muted); line-height: 1.6; margin-bottom: 24px; }
+
+    /* ─── SHAREABLE LINKS BOX ─── */
+    .links-box {
+      background: #F9FAFB;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-top: 20px;
+    }
+    .links-box h4 { font-size: 14px; margin-bottom: 12px; color: var(--muted); }
+    .link-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .link-row:last-child { border-bottom: none; }
+    .link-row .dept-tag {
+      background: var(--red);
+      color: white;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      min-width: 90px;
+      text-align: center;
+    }
+    .link-url {
+      flex: 1;
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--blue);
+      word-break: break-all;
+    }
+    .copy-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .copy-btn:hover { background: var(--border); }
+
+    /* ─── TRANSCRIPT VIEWER ─── */
+    .tv-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: 2000;
+      align-items: center; justify-content: center;
+    }
+    .tv-overlay.show { display: flex; }
+    .tv-box {
+      background: white;
+      border-radius: 16px;
+      padding: 28px;
+      max-width: 640px; width: 92%;
+      max-height: 82vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
+    .tv-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .tv-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); }
+    .tv-close:hover { color: var(--text); }
+    pre.tv-content {
+      white-space: pre-wrap;
+      font-size: 13px;
+      color: #374151;
+      direction: rtl;
+      text-align: right;
+      background: #F9FAFB;
+      border-radius: 8px;
+      padding: 14px;
+      line-height: 1.7;
+    }
+
+    /* ─── INLINE ALERT ─── */
+    .alert { border-radius: 9px; padding: 12px 16px; font-size: 13px; margin-bottom: 16px; }
+    .alert-warn { background: var(--yellow-light); color: var(--yellow); border: 1px solid #FDE68A; }
+    .alert-info { background: var(--blue-light); color: var(--blue); border: 1px solid #BFDBFE; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 640px) {
+      .header { padding: 16px 20px; }
+      .header-badge { display: none; }
+      .form-row { grid-template-columns: 1fr; }
+      .audio-grid { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .cat-grid { grid-template-columns: repeat(2, 1fr); }
+      .step-line { width: 24px; }
+      .step-label { font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Admin Banner -->
+<div id="adminBanner">🔧 מצב מנהל – ממלא עבור הארגון</div>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-brand">
+    <div class="header-logo-box">✉️</div>
+    <div>
+      <div class="header-title">דואר ישראל – שאלון בעלי עניין</div>
+      <div class="header-sub">מיפוי מצב קיים מול יעד | ייבוא בינלאומי | מרץ 2026</div>
+    </div>
+  </div>
+  <div class="header-badge">📋 28 שאלות | 10 קטגוריות</div>
+</div>
+
+<div class="container">
+
+  <!-- Steps -->
+  <div class="steps">
+    <div class="step active" id="step1">
+      <div class="step-inner">
+        <div class="step-circle">1</div>
+        <div class="step-label">פרטים</div>
+      </div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="step2">
+      <div class="step-inner">
+        <div class="step-circle">2</div>
+        <div class="step-label">קטגוריות</div>
+      </div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="step3">
+      <div class="step-inner">
+        <div class="step-circle">3</div>
+        <div class="step-label">שאלות</div>
+      </div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step" id="step4">
+      <div class="step-inner">
+        <div class="step-circle">4</div>
+        <div class="step-label">שליחה</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 1: PERSONAL INFO ═══ -->
+  <div id="sec1">
+    <div class="card">
+      <div class="card-header">👤 פרטים אישיים</div>
+      <div id="deptSuggest" class="alert alert-info" style="display:none">
+        💡 בהתאם למחלקה שלך, הקטגוריות הרלוונטיות יסומנו אוטומטית בשלב הבא.
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>שם מלא <span class="req">*</span></label>
+          <input type="text" id="fName" placeholder="הכנס/י שם מלא" />
+        </div>
+        <div class="form-group">
+          <label>מחלקה / יחידה <span class="req">*</span></label>
+          <select id="fDept" onchange="onDeptChange()">
+            <option value="">בחר/י מחלקה...</option>
+            <option value="operations">תפעול</option>
+            <option value="tech">טכנולוגיה / IT</option>
+            <option value="commercial">מסחרי / עסקי</option>
+            <option value="strategy">אסטרטגיה</option>
+            <option value="cx">CX / שירות לקוחות</option>
+            <option value="customs">מכס ושחרור</option>
+            <option value="management">הנהלה</option>
+            <option value="other">אחר</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>תפקיד</label>
+          <input type="text" id="fRole" placeholder='לדוג׳: מנהל תחום, אנליסט' />
+        </div>
+        <div class="form-group">
+          <label>דוא"ל (אופציונלי)</label>
+          <input type="email" id="fEmail" placeholder="your@israelpost.co.il" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <span></span>
+        <button class="btn btn-primary" onclick="toStep2()">המשך ← בחירת קטגוריות</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 2: CATEGORY SELECTION ═══ -->
+  <div id="sec2" style="display:none">
+    <div class="card">
+      <div class="card-header">📂 בחירת קטגוריות</div>
+      <p style="font-size:14px; color:var(--muted); margin-bottom:4px;">
+        בחר/י את הקטגוריות הרלוונטיות לתפקידך. ניתן לבחור יותר מאחת.
+      </p>
+      <div id="catCount" style="font-size:13px; color:var(--red); font-weight:600; margin-bottom:14px;"></div>
+      <div class="cat-grid" id="catGrid"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="toStep1()">← חזרה</button>
+        <button class="btn btn-primary" onclick="toStep3()">המשך ← שאלות</button>
+      </div>
+    </div>
+
+    <!-- Audio / Transcript -->
+    <div class="card">
+      <div class="card-header">🎙️ מילוי מתמלול / קול (אופציונלי)</div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:6px;">
+        יש לך הקלטה או תמלול טקסטואלי? העלה/י אותו – תוכל/י להעתיק תשובות משם לשדות.
+      </p>
+      <div class="audio-grid">
+        <div class="drop-zone" onclick="document.getElementById('transcriptFile').click()">
+          <div class="dz-icon">📄</div>
+          <div class="dz-title">העלאת קובץ טקסט</div>
+          <div class="dz-sub">.txt | .docx | .csv</div>
+          <input type="file" id="transcriptFile" accept=".txt,.docx,.csv" style="display:none" onchange="handleTranscript(this)" />
+        </div>
+        <div class="drop-zone" id="globalMicBtn" onclick="startGlobalVoice()">
+          <div class="dz-icon" id="globalMicIcon">🎤</div>
+          <div class="dz-title" id="globalMicText">הקלטה קולית</div>
+          <div class="dz-sub">Chrome בלבד – עברית / אנגלית</div>
+        </div>
+      </div>
+      <div id="transcriptBox" style="display:none; margin-top:14px;">
+        <div class="alert alert-info">
+          📄 הקובץ נטען. ניתן לפתוח אותו לצפייה ולהעתיק תשובות לשדות השאלות.
+          <button class="btn btn-ghost" style="padding:5px 12px; font-size:12px; margin-right:10px;" onclick="openTranscriptViewer()">פתח לצפייה</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 3: QUESTIONS ═══ -->
+  <div id="sec3" style="display:none">
+    <div id="qContainer"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="toStep2()">← חזרה לקטגוריות</button>
+      <button class="btn btn-primary" onclick="toStep4()">המשך ← סיכום ושליחה</button>
+    </div>
+  </div>
+
+  <!-- ═══ STEP 4: REVIEW & SUBMIT ═══ -->
+  <div id="sec4" style="display:none">
+    <div class="card">
+      <div class="card-header">📋 סיכום לפני שליחה</div>
+      <div id="summaryDiv"></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="toStep3()">← חזרה לעריכה</button>
+        <button class="btn btn-primary" id="submitBtn" onclick="submitForm()">שלח/י תשובות ✉️</button>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:8px;">
+      <a href="analysis.html" style="color:var(--red); font-size:14px; font-weight:600; text-decoration:none;">
+        📊 צפייה בלוח ניתוח תשובות ←
+      </a>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- Success Modal -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal-box">
+    <div class="modal-icon">✅</div>
+    <div class="modal-title">התשובות נשלחו!</div>
+    <div class="modal-body">תודה רבה על שיתוף הפעולה.<br>תשובותיך נשמרו ויסייעו למיפוי המצב הקיים בדואר ישראל.</div>
+    <button class="btn btn-primary" onclick="resetAll()" style="margin-bottom:12px;">מילוי שאלון נוסף</button>
+    <br>
+    <a href="analysis.html" style="color:var(--red); font-size:14px; font-weight:600;">📊 לצפייה בניתוח</a>
+  </div>
+</div>
+
+<!-- Transcript Viewer -->
+<div class="tv-overlay" id="tvOverlay">
+  <div class="tv-box">
+    <div class="tv-header">
+      <h3 style="font-size:16px;">📄 תוכן הקובץ</h3>
+      <button class="tv-close" onclick="closeTranscript()">✕</button>
+    </div>
+    <pre class="tv-content" id="tvContent"></pre>
+    <div style="text-align:left; margin-top:14px;">
+      <button class="btn btn-ghost" onclick="closeTranscript()" style="font-size:13px; padding:7px 18px;">סגור</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  CONFIG — replace after Google Apps Script setup
+// ══════════════════════════════════════════
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwRu91-nrljiiWP2t5pPwrpDujlXhZrFzsiYToGjUhAHB1_mZXsNfYZ9Xak5WiKe8BW/exec';
+
+// ══════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════
+const CATEGORIES = [
+  { id:'wismo',        name:'WISMO ומעקב',            icon:'📦', desc:'מעקב שילוח, פניות לקוח',      depts:['operations','tech','cx','management'] },
+  { id:'customs',      name:'מכס ושקיפות מסים',       icon:'🛃', desc:'שחרור, DDP, Pre-Clearance',   depts:['customs','commercial','operations','management'] },
+  { id:'api',          name:'API ואינטגרציות',         icon:'🔌', desc:'כלים טכניים, B2B, פורטל',    depts:['tech','commercial','management'] },
+  { id:'selfservice',  name:'Self-Service דיגיטלי',   icon:'💻', desc:'פורטל לקוח, תשלומים',        depts:['tech','cx','management'] },
+  { id:'lastmile',     name:'Last-Mile ו-PUDO',        icon:'🚚', desc:'משלוח, לוקרים, כשל משלוח',  depts:['operations','cx','management'] },
+  { id:'sla',          name:'SLA ו-B2B',               icon:'🤝', desc:'הסכמי שירות, לקוחות עסקיים', depts:['commercial','strategy','management'] },
+  { id:'exceptions',   name:'ניהול חריגות',            icon:'⚠️', desc:'תהליכי חריגות, אוטומציה',  depts:['operations','customs','cx','management'] },
+  { id:'partnerships', name:'שותפויות ואקוסיסטם',     icon:'🌐', desc:'פלטפורמות, מוכסים, החזרות', depts:['commercial','strategy','management'] },
+  { id:'data',         name:'דאטה ומדידה',             icon:'📊', desc:'KPI, NPS, DWH',               depts:['strategy','tech','management'] },
+  { id:'strategy',     name:'אסטרטגיה',                icon:'🎯', desc:'חזון, מיצוב, Build/Buy',     depts:['strategy','management'] },
+];
+
+const DEPT_CATS = {
+  operations: ['wismo','lastmile','exceptions'],
+  tech:       ['wismo','api','selfservice','data'],
+  commercial: ['customs','sla','partnerships'],
+  strategy:   ['strategy','data','partnerships'],
+  cx:         ['wismo','selfservice','lastmile','exceptions'],
+  customs:    ['customs','exceptions'],
+  management: ['wismo','customs','api','selfservice','lastmile','sla','exceptions','partnerships','data','strategy'],
+  other:      [],
+};
+
+const QUESTIONS = [
+  // WISMO
+  { id:'q1',  cat:'wismo',        text:'כמה פניות WISMO ביום? מהי עלות כל פנייה? מה אחוז הפניות מסך השיחות?',                                           target:'הפחתת פניות ב-40-60% דרך מעקב יזום',                                        urgency:'גבוהה', effort:'בינוני' },
+  { id:'q2',  cat:'wismo',        text:'אילו "נקודות עיוורות" קיימות במסע השילוח? באיזה שלב הלקוחות מאבדים אמון?',                                      target:'מיפוי 100% אירועים לטקסונומיה סטנדרטית (>95%)',                              urgency:'גבוהה', effort:'גבוה' },
+  { id:'q3',  cat:'wismo',        text:'כיצד נשלחות עדכוני סטטוס כיום? (אצווה / Real-time / ידני?) מהי רמת שביעות הרצון של הלקוחות?',                   target:'עדכונים בזמן אמת דרך Webhooks + SMS/WhatsApp/Email',                         urgency:'גבוהה', effort:'גבוה' },
+  // Customs
+  { id:'q4',  cat:'customs',      text:'מהו זמן שחרור המכס הממוצע? כמה חבילות תקועות מעל 24 שעות? מה גורם לעיכובים?',                                   target:'ממוצע שחרור מכס <24 שעות לזרימות זכאיות',                                   urgency:'גבוהה', effort:'גבוה' },
+  { id:'q5',  cat:'customs',      text:'כיצד מיודעים לקוחות על עלויות מכס/מע"מ לפני ואחרי הגעה? האם קיימת שקיפות מחיר?',                              target:'שקיפות מלאה – מחשבון Total Landed Cost + DDP "No Surprises"',               urgency:'גבוהה', effort:'בינוני' },
+  { id:'q6',  cat:'customs',      text:'כמה חריגות מכס נגרמות עקב מסמכים חסרים או שגויים? מה הטיפול הנוכחי?',                                          target:'Exception Catalog + Self-Service להעלאת מסמכים דיגיטלית',                  urgency:'גבוהה', effort:'בינוני' },
+  { id:'q7',  cat:'customs',      text:'האם קיים Pre-Clearance דיגיטלי? מה מצב שילוב EDI/API עם רשות המכס הישראלית?',                                   target:'Pre-Clearance מלא + EDI/API עם המכס – קיצור זמן שחרור ב-30%+',             urgency:'גבוהה', effort:'גבוה' },
+  // API
+  { id:'q8',  cat:'api',          text:'אילו API-ים קיימים כיום (Tracking, Billing, Exceptions)? מי משתמש בהם? מה מצב התיעוד?',                          target:'Full API Stack: Tracking, Billing, Exception, PUDO + Webhooks',              urgency:'גבוהה', effort:'גבוה' },
+  { id:'q9',  cat:'api',          text:'האם קיים Sandbox לבדיקות? מה זמן ה-Onboarding הממוצע עבור לקוח B2B חדש?',                                       target:'Sandbox + Developer Portal; Go-Live תוך <30 ימים',                          urgency:'בינונית', effort:'בינוני' },
+  { id:'q10', cat:'api',          text:'כיצד מנוהלים Webhooks ועדכוני זמן-אמת לסוחרים/פלטפורמות? מה קורה בכשל שליחה?',                                 target:'Webhooks עם HMAC, Idempotency, Retries + SLO Monitoring',                   urgency:'גבוהה', effort:'גבוה' },
+  // Self-Service
+  { id:'q11', cat:'selfservice',  text:'אילו פעולות יכולים לקוחות לבצע בשירות עצמי כיום (תשלום מס, שינוי כתובת, העלאת מסמך)?',                        target:'פורטל Self-Service מלא: מסים, מסמכים, שינוי יעד, PUDO',                    urgency:'גבוהה', effort:'בינוני' },
+  { id:'q12', cat:'selfservice',  text:'כמה לקוחות נוטשים תשלום מס / תהליך שחרור? איפה נקודות הנטישה?',                                                target:'תשלום דיגיטלי >95%; הפחתת נטישה דרך UX ומובייל',                           urgency:'גבוהה', effort:'בינוני' },
+  { id:'q13', cat:'selfservice',  text:'האם קיים מחשבון Total Landed Cost עם ETA? מהי רמת הדיוק הנוכחית?',                                              target:'מחשבון TCO מדויק + ETA (>90% דיוק) בכל ערוצי הלקוח',                       urgency:'גבוהה', effort:'בינוני' },
+  // Last-Mile
+  { id:'q14', cat:'lastmile',     text:'מהו שיעור המשלוח בניסיון ראשון הנוכחי? מה קורה עם חבילות שלא נמסרו?',                                           target:'First-Attempt Delivery >90%; PUDO/לוקר כברירת מחדל',                        urgency:'גבוהה', effort:'בינוני' },
+  { id:'q15', cat:'lastmile',     text:'כמה נקודות PUDO/לוקר קיימות? מה הכיסוי הגאוגרפי? איפה הפערים?',                                                 target:'רשת לוקרים מורחבת + שותפויות קמעונאיות בכל אזורי הביקוש',                  urgency:'בינונית', effort:'גבוה' },
+  { id:'q16', cat:'lastmile',     text:'האם ניתן לשנות יעד משלוח בזמן אמת? מה תהליך ניתוב ל-PUDO בכישלון משלוח?',                                      target:'שינוי יעד בזמן אמת + ניתוב PUDO אוטומטי',                                  urgency:'בינונית', effort:'בינוני' },
+  // SLA
+  { id:'q17', cat:'sla',          text:'האם SLA-ים מוגדרים ומפורסמים לשותפים עסקיים? מהו שיעור עמידה ב-SLA כיום?',                                      target:'SLA מוגדר ומפורסם לכל סגמנט; Churn <5%; NPS B2B >50',                      urgency:'גבוהה', effort:'בינוני' },
+  { id:'q18', cat:'sla',          text:'מהם קריטריוני הצלחת Onboarding ל-B2B? מהם חסמי הכניסה הנפוצים?',                                               target:'תהליך Onboarding מהיר (<30 ימים); API ו-SLA ברורים',                        urgency:'גבוהה', effort:'בינוני' },
+  { id:'q19', cat:'sla',          text:'כיצד מנוהלות Escalations של B2B? מי ה-Owner לכל סוג חריגה?',                                                    target:'Escalation Runbooks + Owner מוגדר לכל סוג חריגה',                           urgency:'גבוהה', effort:'נמוך' },
+  // Exceptions
+  { id:'q20', cat:'exceptions',   text:'מהן 3 החריגות הנפוצות ביותר? מהו זמן הטיפול הממוצע? כמה דורשות התערבות ידנית?',                                target:'Exception Factory + Dashboard + תעדוף אוטומטי לפי סוג',                    urgency:'גבוהה', effort:'גבוה' },
+  { id:'q21', cat:'exceptions',   text:'כיצד מיודעים לקוחות ושותפים על חריגות? איזה אחוז מטופל תוך 48 שעות?',                                          target:'התראה יזומה + Self-Service לתיקון; <48 שעות לטיפול',                        urgency:'גבוהה', effort:'בינוני' },
+  // Partnerships
+  { id:'q22', cat:'partnerships', text:'מה מצב ההסכמים עם Temu / Amazon / AliExpress / Shein? אילו מגבלות אינטגרציה קיימות?',                          target:'API Integration + DDP מלא + שקיפות מס לפלטפורמות מרכזיות',                urgency:'גבוהה', effort:'גבוה' },
+  { id:'q23', cat:'partnerships', text:'כיצד עובדת שיתוף הפעולה עם שותפי השחרור (אוריין, פרידנסון, מאסטרקארגו)? פערי SLA?',                            target:'מודל OEM: Revenue Share + KPI משותפים + Webhooks בזמן אמת',                 urgency:'גבוהה', effort:'גבוה' },
+  { id:'q24', cat:'partnerships', text:'האם קיימת אסטרטגיית Cross-Border Returns? מה תהליך הטיפול בהחזרות כיום?',                                      target:'National Returns Hub + שותפות eCommerce למשלוח חזרה',                       urgency:'בינונית', effort:'גבוה' },
+  // Data
+  { id:'q25', cat:'data',         text:'האם קיים DWH מאוחד? כיצד מחושבים NPS/CSAT/SLA כיום? מהי אמינות הנתונים?',                                       target:'DWH מאוחד + Audit Trail + DQ SLAs; מדידת KPI end-to-end',                  urgency:'גבוהה', effort:'גבוה' },
+  { id:'q26', cat:'data',         text:'מהו NPS/CSAT הנוכחי לייבוא בינלאומי? מהן נקודות הכאב העיקריות מלקוחות?',                                       target:'יעד NPS: +40 (רב-שנתי); CSAT >4.0; מעקב שוטף',                            urgency:'גבוהה', effort:'נמוך' },
+  // Strategy
+  { id:'q27', cat:'strategy',     text:'מהו החזון ל-3 שנים? מה המדיניות הנוכחית Build/Buy/Partner לכל תחום?',                                           target:'אסטרטגיית Orchestrator ברורה: Partner על Build לתשתיות',                    urgency:'גבוהה', effort:'נמוך' },
+  { id:'q28', cat:'strategy',     text:'מהו מיצוב המחיר הרצוי? האם קיימת כוונה לפנות לשוק SMB / Import Lite?',                                          target:'Tiered Pricing: Economy C2B + Premium B2B + SMB Import Lite',               urgency:'בינונית', effort:'בינוני' },
+];
+
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let selectedCats = [];
+const answers = {}; // { qId: { w:'', i:'' } }
+let transcriptText = '';
+let globalRec = null;
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+window.onload = function () {
+  const p = new URLSearchParams(location.search);
+  if (p.get('admin') === 'true') {
+    document.getElementById('adminBanner').style.display = 'block';
+  }
+  // Pre-select categories from URL: ?cat=wismo,customs
+  const catParam = p.get('cat');
+  if (catParam) {
+    selectedCats = catParam.split(',').filter(c => CATEGORIES.find(x => x.id === c));
+  }
+  // Pre-select dept from URL: ?dept=tech
+  const deptParam = p.get('dept');
+  if (deptParam && DEPT_CATS[deptParam]) {
+    selectedCats = [...(DEPT_CATS[deptParam] || [])];
+    const sel = document.getElementById('fDept');
+    if (sel) sel.value = deptParam;
+    document.getElementById('deptSuggest').style.display = 'block';
+  }
+  renderCatGrid();
+};
+
+// ══════════════════════════════════════════
+//  STEP NAVIGATION
+// ══════════════════════════════════════════
+function showSec(n) {
+  [1,2,3,4].forEach(i => {
+    document.getElementById('sec'+i).style.display = i===n ? 'block' : 'none';
+    const el = document.getElementById('step'+i);
+    el.className = 'step' + (i<n?' done':i===n?' active':'');
+  });
+}
+
+function toStep1() { showSec(1); }
+
+function toStep2() {
+  const name = document.getElementById('fName').value.trim();
+  const dept = document.getElementById('fDept').value;
+  if (!name) { alert('אנא הכנס/י שם מלא'); document.getElementById('fName').focus(); return; }
+  if (!dept) { alert('אנא בחר/י מחלקה'); document.getElementById('fDept').focus(); return; }
+  showSec(2);
+}
+
+function toStep3() {
+  if (selectedCats.length === 0) { alert('אנא בחר/י לפחות קטגוריה אחת'); return; }
+  renderQuestions();
+  showSec(3);
+}
+
+function toStep4() {
+  syncAnswers();
+  renderSummary();
+  showSec(4);
+}
+
+// ══════════════════════════════════════════
+//  DEPT → AUTO-SELECT CATEGORIES
+// ══════════════════════════════════════════
+function onDeptChange() {
+  const dept = document.getElementById('fDept').value;
+  if (dept && DEPT_CATS[dept] && DEPT_CATS[dept].length > 0) {
+    selectedCats = [...DEPT_CATS[dept]];
+    document.getElementById('deptSuggest').style.display = 'block';
+  } else {
+    selectedCats = [];
+    document.getElementById('deptSuggest').style.display = 'none';
+  }
+  renderCatGrid();
+}
+
+// ══════════════════════════════════════════
+//  CATEGORY GRID
+// ══════════════════════════════════════════
+function renderCatGrid() {
+  document.getElementById('catGrid').innerHTML = CATEGORIES.map(c => `
+    <div class="cat-tile ${selectedCats.includes(c.id)?'selected':''}" onclick="toggleCat('${c.id}',this)">
+      <div class="icon">${c.icon}</div>
+      <div class="name">${c.name}</div>
+      <div class="qcount">${QUESTIONS.filter(q=>q.cat===c.id).length} שאלות</div>
+    </div>
+  `).join('');
+  updateCatCount();
+}
+
+function toggleCat(id, el) {
+  if (selectedCats.includes(id)) {
+    selectedCats = selectedCats.filter(c => c !== id);
+    el.classList.remove('selected');
+  } else {
+    selectedCats.push(id);
+    el.classList.add('selected');
+  }
+  updateCatCount();
+}
+
+function updateCatCount() {
+  const total = selectedCats.reduce((s,c) => s + QUESTIONS.filter(q=>q.cat===c).length, 0);
+  document.getElementById('catCount').textContent =
+    selectedCats.length > 0
+      ? `✅ נבחרו ${selectedCats.length} קטגוריות | ${total} שאלות`
+      : 'טרם נבחרה קטגוריה';
+}
+
+// ══════════════════════════════════════════
+//  RENDER QUESTIONS
+// ══════════════════════════════════════════
+function urgencyClass(u) {
+  return u==='גבוהה' ? 'badge-high' : u==='בינונית' ? 'badge-medium' : 'badge-low';
+}
+
+function renderQuestions() {
+  const ordered = CATEGORIES.filter(c => selectedCats.includes(c.id));
+  let html = ''; let qNum = 0;
+  ordered.forEach(cat => {
+    const qs = QUESTIONS.filter(q => q.cat === cat.id);
+    if (!qs.length) return;
+    html += `
+      <div class="q-section-header">
+        <h3>${cat.icon} ${cat.name}</h3>
+        <p>${cat.desc} | ${qs.length} שאלות</p>
+      </div>
+      <div class="q-section-body">
+    `;
+    qs.forEach(q => {
+      qNum++;
+      const a = answers[q.id] || { w:'', i:'' };
+      html += `
+        <div class="q-card" id="qcard_${q.id}">
+          <div class="q-num">שאלה ${qNum} מתוך ${QUESTIONS.filter(q2=>selectedCats.includes(q2.cat)).length}</div>
+          <div class="q-text">${q.text}</div>
+          <div class="q-meta">
+            <span class="badge ${urgencyClass(q.urgency)}">🔴 דחיפות: ${q.urgency}</span>
+            <span class="badge badge-cat">📂 ${cat.name}</span>
+            <span class="badge badge-effort">⚡ מאמץ: ${q.effort}</span>
+          </div>
+          <div class="target-box">
+            <div class="target-label">🎯 יעד:</div>
+            ${q.target}
+          </div>
+          <div class="form-group">
+            <label>✅ מה עובד היום?</label>
+            <div class="ta-wrap">
+              <textarea id="w_${q.id}" placeholder="תאר/י מה עובד כבר כיום בתחום זה..." oninput="saveAns('${q.id}','w',this.value)">${a.w}</textarea>
+              <button class="mic-btn" onclick="startMic('w_${q.id}','${q.id}','w',this)" title="הקלטה קולית">🎤</button>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label>⚡ מה דורש שיפור?</label>
+            <div class="ta-wrap">
+              <textarea id="i_${q.id}" placeholder="תאר/י מה צריך לשתפר..." oninput="saveAns('${q.id}','i',this.value)">${a.i}</textarea>
+              <button class="mic-btn" onclick="startMic('i_${q.id}','${q.id}','i',this)" title="הקלטה קולית">🎤</button>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  });
+  document.getElementById('qContainer').innerHTML = html;
+}
+
+// ══════════════════════════════════════════
+//  SAVE ANSWERS
+// ══════════════════════════════════════════
+function saveAns(id, field, val) {
+  if (!answers[id]) answers[id] = { w:'', i:'' };
+  answers[id][field] = val;
+}
+
+function syncAnswers() {
+  QUESTIONS.forEach(q => {
+    const wEl = document.getElementById('w_'+q.id);
+    const iEl = document.getElementById('i_'+q.id);
+    if (wEl) saveAns(q.id, 'w', wEl.value);
+    if (iEl) saveAns(q.id, 'i', iEl.value);
+  });
+}
+
+// ══════════════════════════════════════════
+//  VOICE INPUT (per-field)
+// ══════════════════════════════════════════
+let activeRec = null;
+let activeBtn = null;
+let origText = '';
+
+function startMic(taId, qId, field, btn) {
+  if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+    alert('הדפדפן שלך אינו תומך בהקלטה קולית.\nנסה/י Chrome או Edge.'); return;
+  }
+  if (activeRec) {
+    activeRec.stop(); return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const rec = new SR();
+  rec.lang = 'he-IL';
+  rec.continuous = true;
+  rec.interimResults = true;
+  const ta = document.getElementById(taId);
+  origText = ta.value;
+  btn.classList.add('rec'); btn.textContent = '⏹️';
+  activeRec = rec; activeBtn = btn;
+
+  rec.onresult = e => {
+    let fin = origText, interim = '';
+    for (let r of e.results) {
+      if (r.isFinal) fin += r[0].transcript + ' ';
+      else interim += r[0].transcript;
+    }
+    ta.value = fin + interim;
+    saveAns(qId, field, fin);
+  };
+  rec.onerror = rec.onend = () => {
+    btn.classList.remove('rec'); btn.textContent = '🎤';
+    activeRec = null; activeBtn = null;
+  };
+  rec.start();
+}
+
+// ══════════════════════════════════════════
+//  GLOBAL VOICE (step 2)
+// ══════════════════════════════════════════
+function startGlobalVoice() {
+  alert('💡 הקלטה קולית זמינה ליד כל שדה תשובה בשלב השאלות.\nלחץ/י על כפתור המיקרופון 🎤 ליד כל תיבת טקסט.');
+}
+
+// ══════════════════════════════════════════
+//  TRANSCRIPT FILE
+// ══════════════════════════════════════════
+function handleTranscript(input) {
+  const f = input.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    transcriptText = e.target.result;
+    document.getElementById('tvContent').textContent = transcriptText;
+    document.getElementById('transcriptBox').style.display = 'block';
+  };
+  reader.readAsText(f, 'UTF-8');
+}
+
+function openTranscriptViewer() {
+  document.getElementById('tvOverlay').classList.add('show');
+}
+
+function closeTranscript() {
+  document.getElementById('tvOverlay').classList.remove('show');
+}
+
+// ══════════════════════════════════════════
+//  SUMMARY
+// ══════════════════════════════════════════
+function renderSummary() {
+  const name  = document.getElementById('fName').value;
+  const deptEl = document.getElementById('fDept');
+  const dept  = deptEl.options[deptEl.selectedIndex]?.text || '';
+  const role  = document.getElementById('fRole').value || 'לא צוין';
+  const email = document.getElementById('fEmail').value || 'לא צוין';
+
+  const relevant = QUESTIONS.filter(q => selectedCats.includes(q.cat));
+  const answered = relevant.filter(q => (answers[q.id]?.w||'').trim() || (answers[q.id]?.i||'').trim()).length;
+  const pct = relevant.length ? Math.round((answered/relevant.length)*100) : 0;
+
+  document.getElementById('summaryDiv').innerHTML = `
+    <div class="summary-grid">
+      <div class="summary-item"><strong>שם:</strong> ${name}</div>
+      <div class="summary-item"><strong>מחלקה:</strong> ${dept}</div>
+      <div class="summary-item"><strong>תפקיד:</strong> ${role}</div>
+      <div class="summary-item"><strong>דוא"ל:</strong> ${email}</div>
+      <div class="summary-item"><strong>קטגוריות שנבחרו:</strong> ${selectedCats.length}</div>
+      <div class="summary-item"><strong>סה"כ שאלות:</strong> ${relevant.length}</div>
+    </div>
+    <div class="summary-stat">
+      <div class="stat-num">${answered}</div>
+      <div class="stat-label">שאלות נענו מתוך ${relevant.length} (${pct}%)</div>
+      <div class="prog-bar-wrap" style="margin-top:12px;">
+        <div class="prog-bar" style="width:${pct}%"></div>
+      </div>
+    </div>
+    ${answered < relevant.length ? `
+    <div class="alert alert-warn" style="margin-top:14px;">
+      ⚠️ ${relevant.length - answered} שאלות ללא תשובה – ניתן לשלוח גם כך.
+    </div>` : ''}
+  `;
+}
+
+// ══════════════════════════════════════════
+//  SUBMIT
+// ══════════════════════════════════════════
+async function submitForm() {
+  syncAnswers();
+  const name  = document.getElementById('fName').value.trim();
+  const dept  = document.getElementById('fDept').value;
+  const role  = document.getElementById('fRole').value.trim();
+  const email = document.getElementById('fEmail').value.trim();
+
+  const payload = {
+    timestamp: new Date().toISOString(),
+    name, dept, role, email,
+    categories: selectedCats,
+    answers: QUESTIONS
+      .filter(q => selectedCats.includes(q.cat))
+      .map(q => ({
+        id: q.id,
+        cat: q.cat,
+        question: q.text,
+        target: q.target,
+        urgency: q.urgency,
+        effort: q.effort,
+        worksToday:       (answers[q.id]?.w || '').trim(),
+        needsImprovement: (answers[q.id]?.i || '').trim(),
+      }))
+  };
+
+  const btn = document.getElementById('submitBtn');
+  btn.innerHTML = 'שולח... <span class="spin"></span>';
+  btn.disabled = true;
+
+  if (APPS_SCRIPT_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
+    // Demo mode
+    setTimeout(() => {
+      document.getElementById('successModal').classList.add('show');
+      btn.innerHTML = 'שלח/י תשובות ✉️'; btn.disabled = false;
+    }, 1400);
+    return;
+  }
+
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    document.getElementById('successModal').classList.add('show');
+  } catch (e) {
+    alert('שגיאה בשליחה. בדוק/י חיבור לאינטרנט ונסה/י שוב.\n' + e.message);
+  }
+  btn.innerHTML = 'שלח/י תשובות ✉️'; btn.disabled = false;
+}
+
+// ══════════════════════════════════════════
+//  RESET
+// ══════════════════════════════════════════
+function resetAll() {
+  document.getElementById('successModal').classList.remove('show');
+  selectedCats = [];
+  Object.keys(answers).forEach(k => delete answers[k]);
+  document.getElementById('fName').value = '';
+  document.getElementById('fDept').value = '';
+  document.getElementById('fRole').value = '';
+  document.getElementById('fEmail').value = '';
+  transcriptText = '';
+  document.getElementById('transcriptBox').style.display = 'none';
+  renderCatGrid();
+  showSec(1);
+}
+</script>
+</body>
+</html>
